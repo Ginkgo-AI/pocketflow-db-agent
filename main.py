@@ -3,6 +3,10 @@ import os
 import sys
 from typing import Dict, Any, Optional
 
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv()
+
 # Add current directory to path for imports
 sys.path.insert(0, '.')
 
