@@ -3,10 +3,15 @@ import os
 import sys
 from typing import Dict, Any
 
+# Import from local modules
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from pocketflow import Flow
-from pocketflow_db_agent.nodes import (
+from nodes import (
     DatabaseQueryNode,
-    SchemaAnalysisNode, 
+    SchemaAnalysisNode,
     QueryValidationNode,
     ResultFormatterNode,
     create_simple_query_flow,

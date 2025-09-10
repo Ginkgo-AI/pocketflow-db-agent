@@ -4,16 +4,22 @@ import tempfile
 import pytest
 from typing import Dict, Any
 
-from pocketflow_db_agent import DatabaseAgent, create_agent
-from pocketflow_db_agent.config import AgentConfig
-from pocketflow_db_agent.core import (
-    QueryAnalyzer, 
-    QueryType, 
+# Import from local modules
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from core import (
+    DatabaseAgent,
+    create_agent,
+    QueryAnalyzer,
+    QueryType,
     QueryIntent,
     SchemaManager,
     QueryValidator,
     ResultFormatter
 )
+from config import AgentConfig
 
 def create_test_database() -> str:
     """Create a temporary test database."""
@@ -246,7 +252,9 @@ class TestDatabaseAgent:
         config = AgentConfig.from_env()
         config.database.url = self.db_url
         config.database.type = "sqlite"
-        config.llm.provider = "mock"  # Use mock LLM for testing
+        config.llm.provider = "ollama"  # Use Ollama LLM for testing
+        config.llm.model = "phi3.5:latest"
+        config.llm.base_url = "http://localhost:11434"
         config.security.allowed_operations = ["SELECT"]
         
         self.agent = DatabaseAgent(config=config)
@@ -295,10 +303,12 @@ def run_integration_tests():
     db_url = f"sqlite:///{db_path}"
     
     try:
-        # Create agent with mock LLM
+        # Create agent with Ollama LLM
         config = AgentConfig.from_env()
         config.database.url = db_url
-        config.llm.provider = "mock"
+        config.llm.provider = "ollama"
+        config.llm.model = "phi3.5:latest"
+        config.llm.base_url = "http://localhost:11434"
         config.security.allowed_operations = ["SELECT"]
         
         agent = DatabaseAgent(config=config)

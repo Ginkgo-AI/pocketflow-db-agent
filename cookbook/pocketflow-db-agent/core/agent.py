@@ -46,7 +46,39 @@ class DatabaseAgent:
         if isinstance(config, str):
             self.config = load_config(config)
         elif isinstance(config, dict):
-            self.config = AgentConfig(**config)
+            # Handle nested dict properly by creating config objects with defaults
+            from config import DatabaseConfig, LLMConfig, SecurityConfig, CacheConfig, APIConfig
+            
+            # Database config with defaults
+            db_config = config.get('database', {})
+            if 'url' in db_config and 'type' not in db_config:
+                # Infer type from URL
+                url = db_config['url']
+                if url.startswith('sqlite'):
+                    db_config['type'] = 'sqlite'
+                elif url.startswith('postgresql'):
+                    db_config['type'] = 'postgresql'
+                elif url.startswith('mysql'):
+                    db_config['type'] = 'mysql'
+                else:
+                    db_config['type'] = 'sqlite'  # default fallback
+            
+            database_config = DatabaseConfig(**db_config) if db_config else DatabaseConfig(url="sqlite:///example.db", type="sqlite")
+            llm_config = LLMConfig(**config.get('llm', {}))
+            security_config = SecurityConfig(**config.get('security', {}))
+            cache_config = CacheConfig(**config.get('cache', {}))
+            api_config = APIConfig(**config.get('api', {}))
+            
+            self.config = AgentConfig(
+                database=database_config,
+                llm=llm_config,
+                security=security_config,
+                cache=cache_config,
+                api=api_config,
+                max_retries=config.get('max_retries', 3),
+                query_timeout=config.get('query_timeout', 30),
+                verbose=config.get('verbose', False)
+            )
         elif isinstance(config, AgentConfig):
             self.config = config
         else:

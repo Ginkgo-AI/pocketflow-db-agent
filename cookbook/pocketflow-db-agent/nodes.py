@@ -1,16 +1,22 @@
 """PocketFlow integration nodes for the Database Query Agent."""
 import logging
+import sys
+import os
 from typing import Dict, Any, Optional, List
 from pocketflow import Node
-from .core import DatabaseAgent, QueryResult
-from .config import AgentConfig, load_config
+
+# Add current directory to path for local imports
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from core import DatabaseAgent, QueryResult
+from config import AgentConfig, load_config
 
 logger = logging.getLogger(__name__)
 
 class DatabaseQueryNode(Node):
     """PocketFlow node for natural language database queries."""
     
-    def __init__(self, 
+    def __init__(self,
                  database_url: Optional[str] = None,
                  config: Optional[Dict[str, Any]] = None,
                  agent_config: Optional[AgentConfig] = None,
@@ -23,7 +29,8 @@ class DatabaseQueryNode(Node):
             agent_config: Agent configuration
             node_name: Name for this node
         """
-        super().__init__(name=node_name)
+        super().__init__()
+        self.node_name = node_name
         
         self.config = config or {}
         
@@ -34,12 +41,12 @@ class DatabaseQueryNode(Node):
             # Create agent config from node config
             merged_config = {
                 "database": {"url": database_url or "sqlite:///example.db"},
-                "llm": {"provider": "openai"},
+                "llm": {"provider": os.getenv("LLM_PROVIDER", "openai")},
                 **self.config
             }
             self.agent = DatabaseAgent(config=merged_config)
         
-        logger.info(f"DatabaseQueryNode '{node_name}' initialized")
+        logger.info(f"DatabaseQueryNode '{self.node_name}' initialized")
     
     def prep(self, shared: Dict[str, Any]) -> Dict[str, Any]:
         """Prepare data for query execution.
@@ -153,12 +160,13 @@ class DatabaseQueryNode(Node):
 class SchemaAnalysisNode(Node):
     """PocketFlow node for database schema analysis."""
     
-    def __init__(self, 
+    def __init__(self,
                  database_url: Optional[str] = None,
                  config: Optional[Dict[str, Any]] = None,
                  node_name: str = "SchemaAnalysis"):
         """Initialize schema analysis node."""
-        super().__init__(name=node_name)
+        super().__init__()
+        self.node_name = node_name
         
         self.config = config or {}
         
@@ -207,14 +215,15 @@ class SchemaAnalysisNode(Node):
 class QueryValidationNode(Node):
     """PocketFlow node for SQL query validation."""
     
-    def __init__(self, 
+    def __init__(self,
                  security_config: Optional[Dict[str, Any]] = None,
                  node_name: str = "QueryValidation"):
         """Initialize query validation node."""
-        super().__init__(name=node_name)
+        super().__init__()
+        self.node_name = node_name
         
-        from .core.validator import QueryValidator
-        from .config import SecurityConfig
+        from core.validator import QueryValidator
+        from config import SecurityConfig
         
         if security_config:
             sec_config = SecurityConfig(**security_config)
@@ -247,13 +256,14 @@ class QueryValidationNode(Node):
 class ResultFormatterNode(Node):
     """PocketFlow node for formatting query results."""
     
-    def __init__(self, 
+    def __init__(self,
                  default_format: str = "table",
                  node_name: str = "ResultFormatter"):
         """Initialize result formatter node."""
-        super().__init__(name=node_name)
+        super().__init__()
+        self.node_name = node_name
         
-        from .core.formatter import ResultFormatter
+        from core.formatter import ResultFormatter
         self.formatter = ResultFormatter()
         self.default_format = default_format
     
